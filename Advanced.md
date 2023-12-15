@@ -1,5 +1,3 @@
-EidolonOS
-
 # Overview
 
 LLM Agents have been shown capable of solving a wide variety of tasks. For example, in the paper [“Generative Agents: Interactive Simulacra of Human Behavior”](https://arxiv.org/abs/2304.03442) a group of LLM agents were set up to mimic a town in the style of the video game “The SIMS”. In the paper [“Ghost in the Minecraft: Generally Capable Agents for Open-World Environments via Large Language Models with Text-based Knowledge and Memory”](https://arxiv.org/abs/2305.17144) a series of generally capable agents were prompted to find and craft items in the Minecraft world using a series of actions and rewards for those actions. Finally in the paper [“VOYAGER: An Open-Ended Embodied Agent with Large Language Models”](https://arxiv.org/abs/2305.16291) a group of LLMs work in concert to learn new code and dynamically update their prompting strategies as they explore a Minecraft world.
@@ -129,8 +127,6 @@ The main code for an agent can be thought of as a layer cake. The bottom layer i
 
 The life cycle of an AgentProgram is one call to the program. A “conversation” can last more than one execution life cycle of a program; however, the program is only resident for the execution life cycle. Therefore, all state needed for a conversation lifecycle must be stored in the provided AgentMemory and not local to the running python executable as the executable is not guaranteed to last more than one execution cycle.
 
-**<TODO: Describe more once the IMPL is done>**
-
 ## Memory
 
 <img src="./assets/Memory.png" alt="img" style="zoom:50%;" />
@@ -145,17 +141,13 @@ AgentMemory is pluggable allowing for separate implementations for the symbolic 
 
 The **AgentOS** provides the base runtime environment to run AgentPrograms providing process management, memory management, and IO for these programs.
 
-Every AgentProgram running in the AgentOS is asynchronous by nature, that is it has a single input, represented as a remote function call, and a single result, again represented as a remote function call. This implies that “process management” for the OS behaves more like a registry and scheduler than a process manager.
+The AgentOS provides a regstry of generic "resources". A resource is defined by its kind (i.e. type), its metadata (i.e. name), an implementation class, and a specification. This is extremely similar to a resource in Kubernetes. A resources is the building block of EidOS allowing for pluggable resources to be defined at the system level all the way to the actual place the resource is needed. For example, AgentCPUs can be defined as reusable entities and referenced by "name" in an AgentProgram, or directly at the program level if reuse is not needed.
 
-AgentPrograms are “registered” with the AgentOS. The AgentOS is responsible for maintaining the registry of AgentPrograms running on the AgentMachine and publishing access to each program on the DataBus. AgentPrograms registered on the DataBus become available to other programs running on the same machine as well as to other AgentMachines running in the same cluster. The process of registering a program on the DataBus of a machine produces a new “topic” on the DataBus that will get routed to that program. You can think of the topic as a local URL for programs running on the same AgentMachine or full URLs for programs running on a different AgentMachine.
+At the heart of the AgentOS is the I/O subsystem. Every agent running on the operating system is accessable remotely through one or more REST endpoint. Once registered Agents become available to other programs running on the same machine as well as to other AgentMachines running in the same cluster. 
 
-Requests on the DataBus of an AgentMachine are made to a “topic” activated by the AgentOS. When a message is published to a topic, the AgentOS will “create a new instance” of the AgentProgram. This new instance is called an **AgentProcess.**
+Agents can expose one or more endpoints. Each endpoint translates to a method call on the AgentProgram that other agents, or other tools, can call to execute the function. There are two types of endpoints an agent can register, programs (main entrypoints) and actions (follow up communication functions). This allows an agent to define a "conversation flow" such that the conversation starts with a program call and then transitions through one or more actions. The difference between programs and actions are defined below in greater detail.
 
- An AgentProcess can be thought of as a serverless-function that is activated when a new request arrives. The lifetime of the AgentProcess is the lifetime of the request and ends with one of two results, a response to the message or an error response. The AgentOS provides guarantees that either of these two things will occur.
-
-The AgentOS provides access to one or more memory modules registered on the AgentMachine. The memory modules are crucial to the execution of an AgentProgram as each program is completely stateless. Memory is available to any process running on the machine through the AgentOS SDK.
-
-**<TODO: do we want to offer some sort of memory management? I.e. marking memory as “reclaimable” and having the OS delete it in a garbage collection sweep.>**
+The AgentOS provides access to its memory. Memory is a registered resource on the agent machine with three types of memory defined, symbolic, similarity, and file. Access to memory is also available as a REST endpoint so that items stored in memory are accessable to the host machine as well as agents running on other machines.
 
 ## Conversations
 
@@ -167,55 +159,28 @@ Consider a conversation between a worker and its manager. A worker may be asked 
 
 To solve this problem we model the life cycle of a conversation as a state machine. All agents start in the “**initial”** state when a conversation is initiated and the end of a conversation is represented by the **“terminal”** state. No more questions can be asked using the same request_id once the conversation transitions into the terminal state. Consider the following simple example of a simple agent:
 
-![img](https://lh7-us.googleusercontent.com/h3hOHj33jctEP--gGMnyKZP7DThkDQTUTHt5AKMwZPg5SMD20TwbIYu0UlCtyCgHJWL6_rgi_a-c9vZyXw9H3zXgRrnVd5EK9Nv2xU0IHMbJjzvE00zJ8PBOMIxU_F12vMLeAx6bM-iojj3SkH2BZS0)
+<img src="./assets/simple_state.png" alt="simple_state" style="zoom:50%;" />
 
-The agent starts in the “Initial” state and can either stay in this state (for example a chatbot) or end the conversation in the terminal state.
+The agent starts in the “Initial” state and can either stay in this state (for example a chatbot) or end the conversation in the terminal state. All initial states are registered as "programs".
 
-Every state has an input schema and every state transition has an output schema and one or more states it can transition to. In the example, the state transitions might be:
+Subsequent states, including a copy of the *Initial* state defined above, are defined as actions. Actions are followup questions that **reuse the same process id** and therefore can be part of the same conversastion. This distinction allows the system to disambiguate between states that **start** conversations and states that **continue** conversations. The underlying mechanism that defines a conversation is a **process id**.
 
-{
- “state_name”: “Initial”,
- “input_schema: {
-  “question”: “The question to ask”
- }
- “transitions_to”: [
-  {
-   “state_name”: “Initial”,
-   “answer”: “The answer to the question”
-  },
-  {
-   “state_name”: “__terminal__”,
-   “answer”: “The final answer”
-  }
- ]
-}
-
-Where __terminal__ is the special builtin name for the terminal state.
+The __terminal__ state defined above is the special builtin name for the terminal state that signifies the end of a conversation. Conversations in the terminal state can no longer be referenced.
 
 Other agent types may have much more complex state transitions. For example, consider the worker / manager example above. The viewpoint of the manager could be represented by the following states:
 
-![img](https://lh7-us.googleusercontent.com/4R7p1ywWJASiEnJmWBO1Zf2EDBj3cKUTrDWrL-_PugcJFehggLxgIjYSSp9Iz_kb9bYgyBnHGQZylwSQhaM4sb3C83ap_cPTvgil9X69Ed675vOy3iqSATyPwxlFFAjTnoKrRamWO2X6sdXFYyoDUhc)
+<img src="./assets/complex_state.png" alt="complex_state" style="zoom:50%;" />
 
 The manager starts in the AskForHelp state, happily ready to answer questions for its workers. Once a worker asks a question, the manager can either answer the question or ask for more information. In order to ask for more information, the worker will transition into the “MoreInfo” state.This transition in state signals the worker that the manager needs more information to answer the question in two ways.
 
 1. The response from the worker would be “I need more information”
 2. The input schema for the manager would change also signaling that the worker call is different.
 
-Using the input state machine in this way creates a very powerful mechanism for rich, multi-faceted conversations.
+Using the input state machine in this way creates a very powerful mechanism for rich, multi-faceted conversations. NOTE: The terminal state is not modeled above but must exist in every agent endpoint definition.
 
 # Agent Operating Environment
 
-## Machine Communication
-
-The agent machine is an http server. Requests to the machine come in as a http request to a particular program (.../qa). These requests will contain a program specific body (usually json with arguments) and return a conversation id. GET requests can be made to the program’s conversation id to retrieve the response. Optionally, callers may provide a callback url to be notified on state change.
-
-Some programs will allow/require additional information in a conversation via subsequent requests. Programs are responsible for defining their states and what payload is accepted at each state. Callers are responsible for understanding this state machine and being able to manipulate it.
-
-## Program Communication
-
-Agent programs will call other programs via http request handled by the file server. This prevents accidental manipulation of program state and simplifies the complexity of an agent machine. System administrators can define network restrictions to lock down external access to particular programs.
-
-Programs calling other programs will do so via http request with a registered callback url containing a locally defined **request_id** to connect the responses. When receiving a response, a program can choose to engage with the response state machine or continue processing other information.
+***...This section is TBD. Every item here are just ideas that we MAY implement...***
 
 ## Tracing
 
@@ -245,36 +210,6 @@ Here’s how it works:
 7. **End-to-End Path Representation**: The end-to-end path of the call chain is represented by the trace-id and the series of span-ids generated at each step. A tracing system or a tool can reconstruct the path by correlating these ids, showing the relationship and hierarchy of calls that constitute the full transaction.
 
 The trace and span identifiers are used by distributed tracing tools to reconstruct the entire path of the transaction through a visualization of the trace. You can see each service the request has passed through, how long it took, and in which order the services were called. This full path representation is crucial for debugging, performance monitoring, and understanding the behavior of distributed systems.
-
-## Agent I/O
-
-Programs can define their own I/O unit, but most will use json input and output with a well defined contract. Custom i/o units can support other http content types (ie, file upload) or validation rules (ie, strict vs lazy arguments).
-
-## Logic Units
-
-Logic Units are packaged with the agent container, called locally only. They have all of the other freedoms of agents including calling other agents, calling other logic units, and yielding. They are python functions with a well defined contract including a framework object and function-specific arguments. Logic Units themselves may also be pluggable and rely on the existence of other named logic units following an expected interface.
-
-## Control Unit
-
-The control unit is a function which defines the contract for a program. Like a logic unit, it can make llm calls, calls to agents, logic_units, and yield. Unlike logic units, there will only be one control unit and it cannot be referenced via the interface. To expand the functionality of the built in control unit implementation, one can write their own function (using the default control unit as a nested function call as desired). The I/O unit parses input and hands it to the control unit which defines the agent behavior.
-
-## Memory Unit
-
-The memory unit is responsible for managing context length and is used by the control unit in conjunction with the llm to make sure context length does not exceed its limit. Programs define their memory unit similar to logic/control units and they can be enhanced in the same manner as well.
-
-## Autonomous Agents
-
-### **Initial Plan**
-
-The plan will live on the agent’s description within the deployment. This is retrieved at runtime (startup or per-conversation).
-
-### **Plan Storage**
-
-When we want to update a plan (dreaming, agent self-modification, manually, etc), we modify the deployment description. Then the system eventually picks it up for new conversations/runtimes. This prevents us from having two sources of truth to manage. This also means plan modification will follow our (still undefined) versioning rules naturally.
-
-To prevent adverse effects of a plan mutating mid conversation, we will save the plan at the beginning of a conversation and use this throughout the conversation.
-
-### **Multi-turn agents**
 
 ## Autonomous Agent Types
 
@@ -306,11 +241,7 @@ In a deployment, customers will need to be able to specify configurations and cr
 
 ## Agent Repository Structure
 
-The agent framework will include customizable implementations of control_units and tools, so users will be able to describe many machines purely in terms of yaml definition.
 
-Many will need to customize capabilities, and can extend the runtime to define their own control units and logic units. If these units are simple and do not require additional dependencies, we can include them in a directory which will be available to the runtime. One can create a custom image for the runtime to handle more complex customization.
-
-company_machine/├── machine/│  ├── machine.yaml│  ├── programs/│  │  ├── manager.yaml│  │  ├── qa.yaml│  │  ├── worker.yaml│  ├── mounted_directory/│  │  ├── qa_control_unit.py├── runtime/│  ├── Makefile│  ├── Dockerfile│  ├── poetry.toml│  ├── src/│  │  ├── control_units/│  │  │  ├── __init__.py│  │  │  ├── worker_control_unit.py│  │  ├── logic_units/│  │  │  ├── __init__.py│  │  │  ├── logic.py│  └── tests/│    ├── test_control_units.py│    ├── test_logic_units.py 
 
 ## Security
 
