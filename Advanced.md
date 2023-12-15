@@ -8,8 +8,6 @@ We propose a new system, *EidolonOS*, that introduces a series of abstractions f
 
 # What is an Agent?
 
-## Definition of an Agent
-
 *An LLM agent is an AI system that goes beyond simple text production. It uses a large language model (LLM) as its central computational engine, allowing it to carry on conversations, do tasks, reason, and display a degree of autonomy.*
 
 In fact a software agent, in general terms, is:
