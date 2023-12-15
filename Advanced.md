@@ -6,11 +6,6 @@ Each of these papers implement their own framework to run, manage, and evaluate 
 
 We propose a new system, *EidolonOS*, that introduces a series of abstractions for single or multi-agent systems.
 
-# Goals
-
-1. **Lorem ipsum dolor sit amet:** Duis autem vel eum iriure dolor in hendrerit in vulputate velit esse molestie consequat, vel illum dolore eu feugiat nulla facilisis at vero eros et accumsan.
-2. **Sed diam nonummy nibh euismod:** Nam liber tempor cum soluta nobis eleifend option congue nihil imperdiet doming id quod mazim placerat facer possim assum. 
-
 # What is an Agent?
 
 ## Definition of an Agent
