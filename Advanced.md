@@ -22,13 +22,13 @@ An Autonomous agent is a **loosely coupled program that performs a specific task
 
 Recent papers have proposed a basic architecture for an autonomous agent. [“Cognitive Architectures for Language Agents”](https://arxiv.org/abs/2309.02427) proposes the following structure for an agent:
 
-<img src="./assets/repnvx.png" alt="img" style="zoom:50%;" />
+<img src="./assets/repnvx.png" alt="img"/>
 
 In this paper the author places the LLM at the center of the agent “program”. The LLM, in fact, becomes a type of **CPU** for the agent. The author also lays out a memory structure the agent can use to store “episodes”, “semantic thoughts”, and procedures, like the agent plan / code, etc… 
 
 In the paper [“MEMGPT: TOWARDS LLMS AS OPERATING SYSTEMS”](https://arxiv.org/abs/2310.08560), the authors propose the following agent structure:
 
-<img src="./assets/re93zs.png" alt="img" style="zoom:50%;" />
+<img src="./assets/re93zs.png" alt="img"/>
 
 This paper introduces a concept of an **AgentOS** and relates an agent, again, to a computer program where the LLM is like the CPU of the agent. This paper further breaks down memory into components similar to classic program memory.
 
@@ -62,7 +62,7 @@ In the following chapters we provide definitions of an agent execution environme
 
 ## Agent Machine
 
-<img src="./assets/AgentMachine.png" alt="img" style="zoom:50%;" />
+<img src="./assets/AgentMachine.png" alt="img"/>
 
 An **AgentMachine** is the base execution environment for one or more agents. An AgentMachine is analogous to a virtual machine in that it provides a base set of features needed to run an **AgentProgram** including an operating system, a memory subsystem, and an IO system to provide agency and communicate with the outside world. The AgentMachine is the virtual environment in which agents run.
 
@@ -88,7 +88,7 @@ In the following sections we will go into detail about each of these topics.
 
 ## AgentCPU
 
-<img src="./assets/AgentCPU.png" alt="img" style="zoom:50%;" />
+<img src="./assets/AgentCPU.png" alt="img"/>
 
 At the heart of the AgentMachine is the **AgentCPU**. The AgentCPU is a fully customizable processor that handles all autonomous processing for an agent. For example, the main logic of the CPU can be customized for a particular LLM, the MemoryUnit can be configured to fetch memories on demand by the LLM through LogicUnits, and LogicUnits can be implemented to give additional “actions” to the LLM. 
 
@@ -110,7 +110,7 @@ In summary, the **AgentCPU** is the heart of an **AgentProgram** running on an *
 
 ## Agent Program
 
-<img src="./assets/AgentProgram.png" alt="img" style="zoom:50%;" />
+<img src="./assets/AgentProgram.png" alt="img"/>
 
 The **Agent** is the executable of an AgentMachine. It contains the specification and code that will run to perform the action(s) of the agent. As you can see, the definition of an Agent is very similar to a resource in kubernetes. 
 
@@ -122,7 +122,7 @@ The life cycle of an AgentProgram is one call to the program. A “conversation�
 
 ## Memory
 
-<img src="./assets/Memory.png" alt="img" style="zoom:50%;" />
+<img src="./assets/Memory.png" alt="img"/>
 
 **AgentMemory** is used to store information needed when running an agent. The memory system stores information ranging from the prompt for an AgentProgram to intermediate events used in each “turn” of an agent conversation to semantic and symbolic consolidated memories and thoughts for an AutonomousAgent.
 
@@ -152,7 +152,7 @@ Consider a conversation between a worker and its manager. A worker may be asked 
 
 To solve this problem we model the life cycle of a conversation as a state machine. All agents start in the “**initial”** state when a conversation is initiated and the end of a conversation is represented by the **“terminal”** state. No more questions can be asked using the same request_id once the conversation transitions into the terminal state. Consider the following simple example of a simple agent:
 
-<img src="./assets/simple_state.png" alt="simple_state" style="zoom:50%;" />
+<img src="./assets/simple_state.png" alt="simple_state" />
 
 The agent starts in the “Initial” state and can either stay in this state (for example a chatbot) or end the conversation in the terminal state. All initial states are registered as "programs".
 
@@ -162,7 +162,7 @@ The __terminal__ state defined above is the special builtin name for the termina
 
 Other agent types may have much more complex state transitions. For example, consider the worker / manager example above. The viewpoint of the manager could be represented by the following states:
 
-<img src="./assets/complex_state.png" alt="complex_state" style="zoom:50%;" />
+<img src="./assets/complex_state.png" alt="complex_state" />
 
 The manager starts in the AskForHelp state, happily ready to answer questions for its workers. Once a worker asks a question, the manager can either answer the question or ask for more information. In order to ask for more information, the worker will transition into the “MoreInfo” state.This transition in state signals the worker that the manager needs more information to answer the question in two ways.
 
