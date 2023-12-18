@@ -11,13 +11,38 @@ First, you need to install the Eidos SDK. Open your terminal and run the followi
 pip install eidos-sdk
 ```
 
-## Step 2: Create an Agent
+## Step 2: Define your Machine
+todo, we should have a named default here which just works. Perhaps as an argument when starting the server.
 
-Now it is time to create your first agent. Create a directory and add a yaml file to describe the resource.
+Next we will create a **Machine** resource. This describes what forms of memory the system will use.
 
 ```bash
 mkdir hello_world
-touch hello_world/hello_agent.yaml
+vim hello_world/machine.yaml
+```
+
+```yaml
+apiVersion: eidolon/v1
+kind: Machine
+spec:
+  file_memory:
+    implementation: "eidos_sdk.memory.local_file_memory.LocalFileMemory"
+    spec:
+      root_dir: "/tmp/hello_world"
+  symbolic_memory:
+    implementation: "eidos_sdk.memory.local_symbolic_memory.LocalSymbolicMemory"
+  similarity_memory:
+    spec:
+      vector_store:
+        implementation: "eidos_sdk.memory.noop_memory.NoopVectorStore"
+```
+
+## Step 2: Create an Agent
+
+Now it is time to create your first **Agent**. Create a directory and add a yaml file to describe the resource.
+
+```bash
+vim hello_world/hello_agent.yaml
 ```
 
 ```yaml
