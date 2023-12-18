@@ -13,7 +13,7 @@ blueprint for building software agents.
 
 ## 2.1 AgentMachine
 
-The **AgentMachine** serves as the operational environment where **AgentPrograms** are executed. It provides the necessary infrastructure such as process management, memory allocation, and input/output handling required for agents to perform their
+The **AgentMachine** serves as the operational environment where **AgentPrograms** are executed. It also defines the **AgentMemory** which serves as the underlying persistent storage accessible to anything running on the machine (agents, cpu, etc). It provides the necessary infrastructure such as process management, memory allocation, and input/output handling required for agents to perform their
 tasks. In essence, the AgentMachine is akin to an operating system specifically tailored for agents, allowing them to run in isolation or collaboratively within a distributed network.
 
 ## 2.2 AgentPrograms
