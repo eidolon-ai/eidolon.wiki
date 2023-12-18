@@ -4,24 +4,7 @@ The eidolon framework represents a sophisticated architecture for designing and 
 within a distributed computing environment. At its core, the eidolon system facilitates an extensive range of functionalities, enabling developers to construct, customize, and scale agent operations effectively.
 
 This document provides a detailed description of the eidolon architecture, focusing on the core elements that constitute an agent-based infrastructure. Central to this is the **AgentMachine**, a runtime environment that executes **AgentPrograms**.
-Each of these programs is driven by an **AgentCPU**, a construct that aligns with the traditional role of a CPU but is specialized for the demands of agent-based computing.
-
-The AgentCPU is composed of several key processing units that manage various aspects of an agent's behavior and operations:
-
-- **I/O Unit**: Manages external and internal communication flows, translating incoming requests and preparing outgoing messages.
-- **MemoryUnit**: Stores state and information necessary for the agent's operation, allowing for retrieval and updates as interactions progress.
-- **LogicUnits**: Execute the agent's computational logic, ranging from simple functions to complex, multi-step processes.
-- **LLMUnit**: Handles operations involving large language models (LLMs), including sending requests and interpreting responses.
-
-Each of these components is designed to be pluggable and customizable, ensuring that the system can be adapted to a diverse range of applications and performance requirements. This modular approach allows for significant
-flexibility and fosters innovation in agent development.
-
-The documentation also profiles the structure of an **AgentProgram**, which includes both the runtime code and associated specifications. It elaborates on how an agent's lifecycle is managed, emphasizing that while the execution may be transient,
-state continuity is maintained through persistent memory called **AgentMemory**. This delineation underscores the importance of clear state management for sustaining the flow of interactions within the ephemeral nature of an agent's
-runtime.
-
-As you acquaint yourself with the eidolon system through this document, you will explore the architectural details, interaction models, and memory management strategies that support the operational complexities of agent-based computing. The content
-is directed towards software engineers, architects, and developers who seek to leverage the capabilities of eidolon to build robust, intelligent agents within their technology stack.
+Each of these programs is driven by an **AgentCPU**.
 
 # 2. Fundamentals of Agent Architecture
 
