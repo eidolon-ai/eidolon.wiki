@@ -42,7 +42,7 @@ spec:
 Now it is time to create your first **Agent**. Create a directory and add a yaml file to describe the resource.
 
 ```bash
-vim hello_world/hello_agent.yaml
+vim hello_world/hello_world_agent.yaml
 ```
 
 ```yaml
@@ -50,7 +50,7 @@ apiVersion: eidolon/v1
 kind: GenericAgent
 
 metadata:
-  name: ExampleGeneric
+  name: hello_world
 
 spec:
   description: "This is an example of a generic agent which greets people by name."
