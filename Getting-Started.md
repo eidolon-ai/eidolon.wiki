@@ -3,6 +3,13 @@
 
 This guide will help you set up a basic project using Eidos SDK.
 
+## Prerequisites
+
+This document assumes you have an OpenAI api key which is set as an envar at OPENAI_API_KEY
+
+If you do not already have one, visit [openai](https://platform.openai.com/account/api-keys) to create one
+
+
 ## Step 1: Install Eidos SDK
 
 First, you need to install the Eidos SDK. Open your terminal and run the following command:
@@ -30,7 +37,9 @@ spec:
     spec:
       root_dir: "/tmp/hello_world"
   symbolic_memory:
-    implementation: "eidos_sdk.memory.local_symbolic_memory.LocalSymbolicMemory"
+    implementation: "eidos_sdk.memory.mongo_symbolic_memory.MongoSymbolicMemory"
+    spec:
+      mongo_database_name: "eidolon"
   similarity_memory:
     spec:
       vector_store:
@@ -54,7 +63,7 @@ metadata:
 
 spec:
   description: "This is an example of a generic agent which greets people by name."
-  system_prompt: "You are a friendly greeter who greets people by name."
+  system_prompt: "You are a friendly greeter who greets people by name while using emojis"
   user_prompt: "Hi, my name is {{name}}"
   input_schema:
     name:
@@ -70,4 +79,12 @@ Finally, run your machine using eidos-server.
 eidos-server hello_world
 ```
 
-And that's it! You have successfully set up a basic project using the Eidos SDK.
+```bash
+curl -X POST http://0.0.0.0:8080/agents/hello_world/programs/question -H 'Content-Type: application/json' -d '{"name": "World"}'; echo
+```
+
+You should now see something roughly like `Hello, World! 🌍👋`
+To see more endpoints, visit the [fastapi docs](http://0.0.0.0:8080/docs) for your running local server.
+
+
+And that's it! You have successfully set up and used a basic project using the Eidos SDK.
