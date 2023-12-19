@@ -52,26 +52,78 @@ Now if you run your machine and hit the "question" endpoint on your qa agent, in
 ### 2.1 Code Programs
 With EidOS, you can customize your agents by defining their implementation and referencing it in a YAML file.
 
-**Note**: Place `custom_agent.py` in the project's source files directory, and `custom_agent.yaml` in a "resources" directory.
+**hello_world.py**
+```python
+from typing import Annotated
+from fastapi import Body
+from eidos_sdk.agent.agent import register_program
+
+
+class HelloWorld:
+    @register_program()
+    async def execute(self, name: Annotated[str, Body(description="Your name", embed=True)]) -> str:
+        """
+        I greet people with a smile!
+        """
+        return f"Hello {name}!👋😀"
+```
+
+**hello_world_agent.yaml**
+```yaml
+apiVersion: eidolon/v1
+kind: Agent
+metadata:
+  name: hello_world
+
+implementation: "eidolon_examples.getting_started.2_custom_agents.hello_world.HelloWorld"
+```
+
+**Note**: Place `custom_agent.py` in the project's source files, and `custom_agent.yaml` in a "resources" directory. When you start the server, you will need to target the "resources" directory
 
 **Example File Structure**:
 ```
 getting_started/
 │
 ├── resources/
-│   └── custom_agent.yaml
+│   ├── hello_world_agent.yaml
+│   └── qa_agent.yaml
 │
 ├── getting_started/
 |   ├── __init__.py
-|   └── custom_agent.py
+|   └── hello_world.py
 │
 └── pyproject.toml
 ```
 
-### 2.2 Changing State
+The python class should look very similar to a [FastAPI endpoint](https://fastapi.tiangolo.com/tutorial/first-steps/). That is all it is. You can transparently use FastAPI types and annotations to define the contract for your program. You will get the swagger ui and validation under the covers for free. This can be dynamically defined through the program or action registration decorator as well.
+
+### 2.2 Changing State and Follow Up Actions
 To manage the agent's state, return an `AgentState` object with the desired state and register actions to operate on it.
 
-- **Updated Python File**: Reflecting state and actions
+**hello_world.py**
+```python
+from typing import Annotated
+from fastapi import Body
+from eidos_sdk.agent.agent import register_program, register_action, AgentState
+
+
+class HelloWorld:
+    @register_program()
+    async def enter(self, name: Annotated[str, Body(description="Your name", embed=True)]) -> AgentState[str]:
+        """
+        I greet people with a smile!
+        """
+        return AgentState(name="shopping", data=f"Hello {name}!👋😀")
+
+    @register_action("shopping")
+    async def exit(self) -> str:
+        """
+        I say goodbye to people with a smile!
+        """
+        return "Goodbye! Don't forget your coat!👋🧥☃️😀"
+```
+
+Now if you hit the `enter` endpoint, you will notice that the returned state is "shopping" instead of "terminated". You will also see that there is a follow up action `exit` available.
 
 **Note**: Actions can operate on multiple states.
 
