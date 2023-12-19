@@ -1,5 +1,5 @@
 ## Goals
-This document covers installing **EidOS**, creating your first **AgentProgram**, and running the **AgentMachine**.
+This document covers installing **EidOS**, creating your first **AgentProgram**, and running an **AgentMachine**.
 
 ## Prerequisites
 
