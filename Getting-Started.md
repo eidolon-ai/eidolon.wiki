@@ -5,11 +5,8 @@ This guide will help you set up a basic project using Eidos SDK.
 
 ## Prerequisites
 
-This document assumes you have an OpenAI api key which is set as an envar at OPENAI_API_KEY
-
-If you do not already have one, visit [openai](https://platform.openai.com/account/api-keys) to create one
-
-You will also need a local instance of mongo running.
+* [Python 3.11](https://formulae.brew.sh/formula/python@3.11)
+* OpenAI api key: You should have an [OpenAI api key](https://platform.openai.com/account/api-keys) which is set as an envar at OPENAI_API_KEY.
 
 
 ## Step 1: Install Eidos SDK
@@ -20,39 +17,12 @@ First, you need to install the Eidos SDK. Open your terminal and run the followi
 pip install eidos-sdk
 ```
 
-## Step 2: Define your Machine
-todo, we should have a named default here which just works. Perhaps as an argument when starting the server.
+## Step 2: Create an Agent
 
-Next we will create a **Machine** resource. This describes what forms of memory the system will use.
+Now it is time to create your first **AgentProgram**. Create a directory and add a yaml file to describe your resource.
 
 ```bash
 mkdir hello_world
-vim hello_world/machine.yaml
-```
-
-```yaml
-apiVersion: eidolon/v1
-kind: Machine
-spec:
-  file_memory:
-    implementation: "eidos_sdk.memory.local_file_memory.LocalFileMemory"
-    spec:
-      root_dir: "/tmp/hello_world"
-  symbolic_memory:
-    implementation: "eidos_sdk.memory.mongo_symbolic_memory.MongoSymbolicMemory"
-    spec:
-      mongo_database_name: "eidolon"
-  similarity_memory:
-    spec:
-      vector_store:
-        implementation: "eidos_sdk.memory.noop_memory.NoopVectorStore"
-```
-
-## Step 2: Create an Agent
-
-Now it is time to create your first **Agent**. Create a directory and add a yaml file to describe the resource.
-
-```bash
 vim hello_world/hello_world_agent.yaml
 ```
 
@@ -73,13 +43,19 @@ spec:
       description: The caller's name
 ```
 
-## Step 4: Run Eidos Server
+## Step 3: Run Eidos Server
 
 Finally, run your machine using eidos-server.
 
 ```bash
-eidos-server hello_world
+eidos-server -m local_dev hello_world
 ```
+
+> **_NOTE:_** The `-m local_dev` option specifies using the `local_dev` builtin Machine resource. This machine uses in-memory symbolic memory rather than mongo, so state will disappear between server restarts.
+
+## Step 4: Try it out!
+
+Head over to the [swagger ui](http://0.0.0.0:8080/docs) to "Try it out" or curl from your terminal window.
 
 ```bash
 curl -X POST http://0.0.0.0:8080/agents/hello_world/programs/question -H 'Content-Type: application/json' -d '{"name": "World"}'; echo
