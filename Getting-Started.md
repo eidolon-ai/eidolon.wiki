@@ -42,7 +42,10 @@ spec:
     determine if they are operating in a justifiable manner. When you have performed 
     all your tests, respond with "Error: {description}" if there is an issue, otherwise 
     return "Success: [{test1 description, {test2 description}, ...}]"
+  user_prompt: "Test the hello_world agent"
 ```
+
+Now if you run your machine and hit the "question" endpoint on your qa agent, in the machine logs you should notice that there will be log lines for the hello_world agent. Your qa agent is now able to communicate with the hello_world agent! 🎉
 
 ## 2. Custom Agents
 
