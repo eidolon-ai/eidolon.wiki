@@ -55,14 +55,13 @@ eidos-server -m local_dev hello_world
 
 ## Step 4: Try it out!
 
-Head over to the [swagger ui](http://0.0.0.0:8080/docs) to "Try it out" or curl from your terminal window.
+Now let's try to make a request to your server from another terminal window.
 
 ```bash
 curl -X POST http://0.0.0.0:8080/agents/hello_world/programs/question -H 'Content-Type: application/json' -d '{"name": "World"}'; echo
 ```
 
-You should now see something roughly like `Hello, World! 🌍👋`
-To see more endpoints, visit the [fastapi docs](http://0.0.0.0:8080/docs) for your running local server.
+You should now see something like `Hello, World! 🌍👋`
 
 
-And that's it! You have successfully set up and used a basic project using the Eidos SDK.
+And that's it! You have successfully set up and used a basic project using the Eidos SDK. To see more endpoints on your agent machine, visit the [swagger ui](http://0.0.0.0:8080/docs).
