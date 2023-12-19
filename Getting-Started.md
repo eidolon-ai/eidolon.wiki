@@ -1,18 +1,52 @@
+## Goals
+This document serves as a hands-on overview of different features within EidOS.
+
+## Prerequisites
+
+* [Quickstart](https://github.com/eidolon-ai/eidOS/wiki/Quickstart): This doc assumes some level of familiarity with EidOS. The quickstart guide is a great place to start
+
 ## 1. Agent Communication
 
-EidOS simplifies agent-to-agent communication with a built-in mechanism enabling seamless interaction between agents.
+EidOS simplifies agent-to-agent communication with a built-in mechanism enabling seamless interaction between agents. In the example below we will reuse the `hello_world` agent from our quickstart guide, and create a second `qa` agent who will interface with the hello world agent.
 
-### Configuration Files
-- **agent1.yaml** and **agent2.yaml**
-- **Content**: `todo`
+**hello_world_agent.yaml**
+```yaml
+apiVersion: eidolon/v1
+kind: GenericAgent
+metadata:
+  name: hello_world
+
+spec:
+  description: "This is an example of a generic agent which greets people by name."
+  system_prompt: "You are a friendly greeter who greets people by name while using emojis"
+  user_prompt: "Hi, my name is {{name}}"
+  input_schema:
+    name:
+      type: string
+      description: The caller's name
+```
+
+**qa_agent.yaml**
+```yaml
+apiVersion: eidolon/v1
+kind: GenericAgent
+metadata:
+  name: qa
+
+spec:
+  description: "This is a qa agent responsible for making sure the hello_agent is functioning properly"
+  agent_refs: ["hello_world"]
+
+  system_prompt: >-
+    You are a qa agent who is responsible for testing your tools. When asked to test a tool, you 
+    will call all methods related to the tool with reasonable inputs and determine if they are 
+    operating in a justifiable manner. When you have performed all your tests, respond with "Error: {description}" if there is an issue, otherwise return "Success: [{test1 description, {test2 description}, ...}]"
+```
 
 ## 2. Custom Agents
 
 ### 2.1 Code Programs
 With EidOS, you can customize your agents by defining their implementation and referencing it in a YAML file.
-
-- **Python File**: `custom_agent.py` (Content: `TODO`)
-- **YAML File**: `custom_agent.yaml` (Content: `TODO`)
 
 **Note**: Place `custom_agent.py` in the project's source files directory, and `custom_agent.yaml` in a "resources" directory.
 
