@@ -9,6 +9,8 @@ This document assumes you have an OpenAI api key which is set as an envar at OPE
 
 If you do not already have one, visit [openai](https://platform.openai.com/account/api-keys) to create one
 
+You will also need a local instance of mongo running.
+
 
 ## Step 1: Install Eidos SDK
 
