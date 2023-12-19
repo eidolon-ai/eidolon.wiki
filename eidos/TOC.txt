@@ -1,0 +1,63 @@
+1. **Introduction**
+   - Overview of the agent-based system and its application.
+   - Provide a brief explanation of the core concepts: AgentMachine, AgentProgram, and AgentCPU.
+
+2. **Fundamentals of Agent Architecture**
+   - Define the structure and modular aspects of the Agent Architecture.
+   - Explain foundational terminologies and highlight the system's flexibility through component pluggability.
+
+3. **Components of the AgentCPU**
+   - **CPU and Processing Units Coordination**
+     - Discuss the central role of the CPU in synchronizing communication between different Processing Units.
+   - **I/O Unit**
+     - Detail the functionalities for handling I/O operations, and conversion of data for processing by other CPU components.
+   - **MemoryUnit**
+     - Describe the concept of Memory Unit and how different implementations provide versatility.
+   - **LogicUnits**
+     - Explain the roles of LogicUnits in facilitating functional execution and agent intercommunication.
+   - **LLMUnit**
+     - Elucidate the process by which the LLMUnit manages communications with language models and response parsing.
+   - **Additional CPU Components**
+     - Explore other CPU-related components in the `eidos/cpu` package, including conversational logic, message summarization, and specialized CPUs such as OpenAI Assistants CPU.
+
+4. **Structure of an AgentProgram**
+   - **Specification and Runtime Code**
+     - Discuss the composition of an Agent's specification alongside its executable runtime.
+   - **Uniform Schema Approach**
+     - Emphasize the significance of input and output schemas for interoperability.
+   - **Configuration Parameters**
+     - Explain the role of diverse configuration parameters in defining an agent's capabilities and identity.
+   - **Lifecycle of an AgentProgram**
+     - Describe the transient nature and execution lifecycle of an AgentProgram, with a focus on state management implications.
+   - **Introduction to "Tree of Thoughts" (ToT)**
+     - Integrate details from `eidos/agent/tot_agent` regarding the Tree of Thoughts model for complex agent decision-making.
+
+5. **Memory Management**
+   - **AgentMemory Interfaces**
+     - Delve into the different storage interfaces provided by AgentMemory.
+   - **Implementations for Memory Types**
+     - Discuss the diverse implementations of memory types, including database and in-memory solutions.
+   - **Handling Files and Multi-Modal Data**
+     - Shed light on multi-modal input management within memory interfaces.
+   - **Memory Parsers and Transformers**
+     - Introduce available parsers for various formats and document transformation tools featured in `eidos/memory/parsers` and `eidos/memory/transformer`.
+
+6. **Agent Operating System (AgentOS)**
+   - **Systems-Level Agent Management**
+     - Describe the environment created by AgentOS for the execution and administration of AgentPrograms seen in `eidos`.
+   - **Resource Registry and its Role**
+     - Explain the resource registry concept, its similarities to Kubernetes resource models, and its significance within the `eidos/system`.
+   - **I/O and Agent Communication**
+     - Discuss the methods available for agent communication, enabled by I/O subsystems and the implementation of REST endpoints.
+
+7. **Lifecycle of Conversations**
+   - **State Management in Agent Dialogues**
+     - Outline the state machine methodology applied to the lifecycle of conversations between agents.
+   - **Handling Complex State Transitions**
+     - Use practical examples to illustrate the complexities involved in agent state transitions using scenarios like a worker/manager relationship.
+
+8. **Conclusion**
+    - Summarize the document, reaffirming the importance of the concepts detailed.
+    - Encourage application of the documented knowledge for customization or development of new agents within the eidolon framework.
+    - Point to additional resources and further reading within the eidolon system for deeper investigation.
+
