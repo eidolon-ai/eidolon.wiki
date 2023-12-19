@@ -6,7 +6,7 @@ This guide will help you set up a basic project using Eidos SDK.
 ## Prerequisites
 
 * [Python 3.11](https://formulae.brew.sh/formula/python@3.11)
-* OpenAI api key: You should have an [OpenAI api key](https://platform.openai.com/account/api-keys) which is set as an envar at OPENAI_API_KEY.
+* [OpenAI api key(https://platform.openai.com/account/api-keys)]: You should have an envar OPENAI_API_KEY set to your OpenAI api key.
 
 
 ## Step 1: Install Eidos SDK
