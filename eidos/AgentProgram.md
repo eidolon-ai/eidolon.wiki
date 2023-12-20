@@ -160,3 +160,14 @@ Any agent class can be made configurable by subclassing `Specable` and defining 
 The **AgentOS** uses the specification to configure the agent. The specification is used to create the OpenAPI schema for the agent, and it is used to configure the agent's behavior at runtime. 
 The AgentOS maps the specification for an agent to REST endpoints that can be used to interact with the agent taking care to validate and convert the input and output to the appropriate types and call the appropriate methods on the agent.
 
+## Conclusion
+The "Structure of an Agent" section effectively introduces the various components that make up an agent within the Eidolon platform by discussing the roles and functionalities of each part. We learn about the Agent Code, which contains the logic and
+behaviors necessary for the agent's operational functions, as well as the Agent Specification, which outlines the agent's abilities in a structured YAML file. The AgentCPU, acting as the computational heart, and AgentOS, serving as the foundational
+runtime environment, highlight the technical aspects of how agents perform tasks and manage their states.
+
+Several examples illustrate the range of complexity possible within the agent framework, from simple greeting responses with HelloWorld agents to state machines managing different states and transitions. Furthermore, the section delves into the
+specifics of agent specifications by presenting YAML configurations and explaining the significance of each parameter.
+
+As a conclusion to this section, we can say that an agent in the Eidolon platform is an intricate and modular construct, capable of varying degrees of autonomy and complexity. Agents are designed to interact seamlessly with users, other agents, and
+the LLM, underpinned by a well-defined structure that facilitates the development and operation of versatile, task-specific programs within a larger, cohesive system. Whether dealing with simple question-answer interactions or complex, stateful
+conversations, each agent is built with the core principles of modularity, flexibility, and scalability in mind, ensuring their adaptability to a wide array of applications within the platform.
