@@ -128,9 +128,65 @@ Now if you hit the `enter` endpoint, you will notice that the returned state is 
 **Note**: Actions can operate on multiple states.
 
 ### 2.3 Agent Programs
-To enable LLM requests, extend your `CustomAgent` class from `Agent`, giving it access to a CPU.
+The previous example was a pure code program without access to a LLM. That is great for hello_world, but if we want to customize our qa_agent we will need access to our **AgentCPU**. There is a builtin objec Agent which gives you easy access to the AgentCPU, as well as some other nicities (like hooking up `agent_refs`).
 
-- **Updated Python File**: Now extends `Agent`
+**qa.py**
+```python
+from textwrap import dedent
+from typing import Annotated, Literal, List
+from fastapi import Body
+from pydantic import BaseModel
+from eidos_sdk.agent.agent import register_program, Agent
+from eidos_sdk.cpu.agent_io import SystemCPUMessage, UserTextCPUMessage
+from eidos_sdk.util.logger import logger
+
+
+class TestCase(BaseModel):
+    name: str
+    details: str
+    passed: bool
+
+
+class QAResponse(BaseModel):
+    outcome: Literal["success", "failure"]
+    test_cases: List[TestCase]
+    synopsis: str
+
+
+system_message = dedent("""\
+    You are a qa agent who is responsible for testing your tools. When asked to test 
+    a tool, you will call all methods related to the tool with reasonable inputs and 
+    determine if they are operating in a justifiable manner.""")
+
+
+class QualityAssurance(Agent):
+    @register_program()
+    async def test(self, process_id, agent: Annotated[str, Body()]) -> QAResponse:
+        thread = await self.cpu.main_thread(process_id)
+        await thread.set_boot_messages([SystemCPUMessage(prompt=system_message)])
+        await thread.schedule_request(prompts=[UserTextCPUMessage(prompt=f"Please test all tools related to {agent}")])
+        logger.info(f"Tests Complete for {agent}")
+        response: QAResponse = await thread.schedule_request(
+            prompts=[UserTextCPUMessage(prompt="Please summarize your test results")],
+            output_format=QAResponse,
+        )
+        if response.outcome != "success":
+            logger.error(f"QA failed for agent {agent}, somebody fix it!\n{response.synopsis}",)
+        return response
+```
+
+**qa_agent.yaml**
+```yaml
+apiVersion: eidolon/v1
+kind: Agent
+metadata:
+  name: qa
+
+implementation: "eidolon_examples.getting_started.2_custom_agents.qa.QualityAssurance"
+spec:
+  description: "This is a qa agent responsible for making sure the hello_agent is functioning properly"
+  agent_refs: ["hello_world"]
+```
 
 ### 2.4 Configuration
 Make your agent a "Specable" object for customizable configurations, referenced in the YAML file.
