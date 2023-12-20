@@ -12,8 +12,8 @@ poetry add eidos-sdk
 touch getting_started/hello_world.py
 touch getting_started/qa.py
 mkdir resources
-touch resources/qa_agent.py
-touch resources/hello_world_agent.py
+touch resources/qa_agent.yaml
+touch resources/hello_world_agent.yaml
 ```
 
 ## 1. Agent Communication
@@ -87,23 +87,6 @@ metadata:
   name: hello_world
 
 implementation: "getting_started.getting_started.hello_world.HelloWorld"
-```
-
-**Note**: Place `custom_agent.py` in the project's source files, and `custom_agent.yaml` in a "resources" directory. When you start the server, you will need to target the "resources" directory
-
-**Example File Structure**:
-```
-getting_started/
-│
-├── resources/
-│   ├── hello_world_agent.yaml
-│   └── qa_agent.yaml
-│
-├── getting_started/
-|   ├── __init__.py
-|   └── hello_world.py
-│
-└── pyproject.toml
 ```
 
 The python class should look very similar to a [FastAPI endpoint](https://fastapi.tiangolo.com/tutorial/first-steps/). That is all it is. You can transparently use FastAPI types and annotations to define the contract for your program. You will get the swagger ui and validation under the covers for free. This can be dynamically defined through the program or action registration decorator as well.
