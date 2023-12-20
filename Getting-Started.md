@@ -4,6 +4,17 @@ This document serves as a hands-on overview of different features within EidOS.
 ## Prerequisites
 
 * [Quickstart](https://github.com/eidolon-ai/eidOS/wiki/Quickstart): This doc assumes some level of familiarity with EidOS. The quickstart guide is a great place to start
+* Python project with an eidOS dependency. If you do not have one already, use the following script to create a poetry project. It will also create some empty files.
+```bash
+poetry new getting_started
+cd getting_started
+poetry add eidos-sdk
+touch getting_started/hello_world.py
+touch getting_started/qa.py
+mkdir resources
+touch resources/qa_agent.py
+touch resources/hello_world_agent.py
+```
 
 ## 1. Agent Communication
 
@@ -75,7 +86,7 @@ kind: Agent
 metadata:
   name: hello_world
 
-implementation: "eidolon_examples.getting_started.2_custom_agents.hello_world.HelloWorld"
+implementation: "getting_started.getting_started.hello_world.HelloWorld"
 ```
 
 **Note**: Place `custom_agent.py` in the project's source files, and `custom_agent.yaml` in a "resources" directory. When you start the server, you will need to target the "resources" directory
@@ -182,7 +193,7 @@ kind: Agent
 metadata:
   name: qa
 
-implementation: "eidolon_examples.getting_started.2_custom_agents.qa.QualityAssurance"
+implementation: "getting_started.getting_started.qa.QualityAssurance"
 spec:
   description: "This is a qa agent responsible for making sure the hello_agent is functioning properly"
   agent_refs: ["hello_world"]
@@ -216,7 +227,7 @@ kind: Agent
 metadata:
   name: qa
 
-implementation: "eidolon_examples.getting_started.2_custom_agents.qa.QualityAssurance"
+implementation: "getting_started.getting_started.qa.QualityAssurance"
 spec:
   agent_refs: ["hello_world"]
   validate_agent: true
@@ -234,7 +245,7 @@ Agents can include pluggable references to various components like CPUs. Let's u
 **qa_agent.yaml**
 ```yaml
 apiVersion: eidolon/v1
-implementation: eidolon_examples.getting_started.2_custom_agents.qa.QualityAssurance
+implementation: getting_started.getting_started.qa.QualityAssurance
 kind: Agent
 metadata:
   name: qa
@@ -282,7 +293,7 @@ kind: Agent
 metadata:
   name: qa
 
-implementation: eidolon_examples.getting_started.2_custom_agents.qa.QualityAssurance
+implementation: getting_started.getting_started.qa.QualityAssurance
 spec:
   agent_refs: ["hello_world"]
   cpu: "CPU.frugal"
