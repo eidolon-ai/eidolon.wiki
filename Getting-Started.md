@@ -195,7 +195,7 @@ Make your agent a "Specable" object for customizable configurations, referenced 
 ```python
 # ...
 class QASpec(AgentSpec):
-    validate_agent: bool
+    validate_agent: bool = False
 
 
 class QualityAssurance(Agent, Specable[QASpec]):
@@ -229,23 +229,82 @@ By making `QualityAssurance` a `Specable[QASpec]` we will validate the yaml spec
 ## 3. Pluggable Resources
 
 ### 3.1 Including Pluggable References in Configuration
-Agents can include pluggable references to various components like CPUs. Let's add a custom `LogicUnit`.
+Agents can include pluggable references to various components like CPUs. Let's use gpt 3.5 instead of 4 to save money and lower the temperature some for more repeatable results.
 
-- **Python File**: Implementing `LogicUnit`
-- **Updated YAML File**: New CPU reference
+**qa_agent.yaml**
+```yaml
+apiVersion: eidolon/v1
+implementation: eidolon_examples.getting_started.2_custom_agents.qa.QualityAssurance
+kind: Agent
+metadata:
+  name: qa
+
+spec:
+  agent_refs: ["hello_world"]
+  cpu:
+    spec:
+      llm_unit:
+        spec:
+          force_json: 'True'
+          max_tokens: '3000'
+          model: gpt-3.5-turbo-1106
+          temperature: '.1'
+      max_num_function_calls: '20'
+```
 
 ### 3.2 Named References
-Avoid redundancy by using named resources for components like `LogicUnit` or `CPU`.
+This is pretty verbose in our qa_agent.yaml, and would be redundant if we wanted other agents to run with the same cpu. Let's create a named resource `cpu.frugal` which we can reuse for our agents.
 
-- **Logic Unit YAML**
-- **CPU YAML**
-- **Updated agent1.yaml**
-- **Updated agent2.yaml**
+**frugal_cpu.yaml**
+```yaml
+apiVersion: eidolon/v1
+kind: CPU
+metadata:
+  name: frugal
+
+implementation: "eidos_sdk.cpu.conversational_agent_cpu.ConversationalAgentCPU"
+spec:
+  cpu:
+    spec:
+      llm_unit:
+        spec:
+          force_json: 'True'
+          max_tokens: '3000'
+          model: gpt-3.5-turbo-1106
+          temperature: '.1'
+      max_num_function_calls: '20'
+```
+
+**qa_agent.yaml**
+```
+apiVersion: eidolon/v1
+kind: Agent
+metadata:
+  name: qa
+
+implementation: eidolon_examples.getting_started.2_custom_agents.qa.QualityAssurance
+spec:
+  agent_refs: ["hello_world"]
+  cpu: "CPU.frugal"
+```
+
+We refer to our named resource as `{kind}.{metadata.name}`, or in this case `CPU.default`. We can create named resources for any type of `Reference` within a spec. For example, we could have created a named reference for the llm_unit instead (or in addition to) of the cpu.
 
 ## 4. Defining a Machine
 
 Customize the server's machine by defining a "Machine" resource.
 
-**Note**: Match the resource name with the flag used when starting the server. If unspecified, it defaults to "DEFAULT".
+Like any other resource within EidOS, you can define your own machine as well. The primary purpose of the machine is to define shared singleton concepts like memory. Below we will use mongo for symbolic_memory rather than the in-memory implementation.
 
----
+**machine.yaml**
+```yaml
+apiVersion: eidolon/v1
+kind: Machine
+spec:
+  symbolic_memory:
+    implementation: "eidos_sdk.memory.mongo_symbolic_memory.MongoSymbolicMemory"
+    spec:
+      mongo_database_name: "eidolon"
+```
+
+**Note**: Match the resource name with the flag used when starting the server. If unspecified (in either case), "DEFAULT" is used.
