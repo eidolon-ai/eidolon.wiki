@@ -1,45 +1,25 @@
 # Components of the AgentCPU
 
-Within the architectural construct of the AgentProgram, the Agent Central Processing Unit (AgentCPU) serves as the pivotal component orchestrating the various processing units that collectively perform the agent's functions. Reminiscent of the
-central processing unit in a classical computer, the AgentCPU not only coordinates the execution of tasks but also ensures harmonious communication and synchronization among the disparate yet interdependent units. It is this central entity that
-establishes a coherent execution order and manages the intricate workflow within the AgentProgram, maintaining a seamless operational cadence.
+The AgentCPU constitutes the nucleus of a software agent within the Eidolon framework. Functioning akin to the central processing unit of a computer, the AgentCPU is tasked with orchestrating the behavior of the agent by handling tasks that span computation, memory management, conversation handling, and interaction with language models. 
 
-The AgentCPU's coordination responsibilities encompass a broad range of activities—orchestrating the data flow between units, enforcing operational dependencies, and aligning execution sequences to optimize performance and responsiveness. By
-mediating interactions, the AgentCPU supports a distributed processing paradigm where each unit contributes its specialized capabilities towards achieving the agent's overarching operational goals. Whether it is managing the initiation of boot-up
-sequences or scheduling requests to handle real-time inputs, the AgentCPU's smart scheduling capabilities are essential in managing concurrent processes and maintaining the state consistency required for the AgentProgram to operate effectively. The
-intelligent design of the AgentCPU also allows it to scale and adapt its coordination strategies dynamically, based on the current context and the complexity of operations across the processing landscape.
+### Purpose and Use
+The primary purpose of the AgentCPU is to serve as the central co-ordinator for various processing units that form the agent's cognitive and operational capabilities. It is designed to integrate seamlessly with Language Learning Models (LLMs) like
+OpenAI's GPT models, facilitate interaction with the agent's memory systems, process input/output operations, and manage the logical functions assigned to the agent.
 
-The AgentCPU embodies the ethos of the AgentProgram's design—modular, flexible, and adaptable—scaling up or down its coordinated efforts in accordance with the computational demands and complexity of the tasks at hand. Its architectonic role in
-facilitating scalable, efficient operations while ensuring continuity and consistency across processes is a testament to its foundational significance within the eidolon framework. Each processing unit, whether dealing with logic, memory,
-input/output, or language model interactions, relies on the AgentCPU to unify their functions into a singular, cohesive workflow that drives the agent's performance within its operational domain.
+In practical use, the AgentCPU is deployed within an AgentMachine — a virtual environment that runs one or more instances of an AgentProgram. The AgentMachine, bolstered by the AgentOS as its runtime environment, offers the necessary services such
+as process management, memory management, and I/O communication interfaces.
 
-## CPU and Processing Units Coordination
 
-The AgentCPU's primary function is to manage and coordinate the various Processing Units within an AgentProgram. This involves initiating process sequences, handling inter-process communication, and maintaining the synchronization of operations. As
-the central controller, the AgentCPU ensures that each Processing Unit receives the right data at the right time and that the output from one unit is correctly passed on to the next unit in the processing chain.
+## Components and Operations 
+The AgentCPU consists of several key components, including:
+- **I/O Unit:** This component is the interface for the ingress and egress of data, interpreting and converting incoming and outgoing messages to and from formats that the agent and the external world can understand.
+- **MemoryUnit:** A memory management unit that archives and retrieves messages exchanged during agent interactions, playing a pivotal role in the agent's conversation history and context-aware responses.
+- **LogicUnits:** Modules hosting the essential logic for task execution, enabling the agent to perform computations and other agent-defined actions.
+- **LLMUnit:** A crucial unit responsible for interaction with LLMs, managing complexities of forming requests and interpreting sophisticated model responses.
 
-### Task Scheduling and Resource Management
+These components together ensure that the agent can understand and fulfill its role within its operational context, adapting to conversational dynamics and contributing to task completion.
 
-The AgentCPU uses a task scheduling system to allocate processing time and prioritize tasks across the different Processing Units. The scheduling system is designed to optimize throughput and ensure that real-time processes are handled with minimal
-latency. The AgentCPU continuously monitors resource utilization within each unit, dynamically adjusting allocations to meet changing processing demands.
-
-### Data Dependency and Flow Control
-
-The AgentCPU manages data dependency between Processing Units by implementing a flow control mechanism that ensures the correct sequence of operations. This involves tracking the state of each unit and managing the passage of control signals and
-data, which prevents bottlenecks and ensures smooth execution of tasks across the units.
-
-### Concurrent Process Handling
-
-In dealing with concurrent processes, the AgentCPU must prevent race conditions and manage shared resources effectively. By employing lock and synchronization mechanisms, it ensures that concurrent access to shared resources does not result in
-conflicts or inconsistent states. The AgentCPU's design allows it to handle multiple threads of execution, enabling the AgentProgram to perform parallel processing and improve overall efficiency.
-
-### Service Availability and Fault Tolerance
-
-The AgentCPU is built to maintain high availability and robust fault tolerance. It adopts strategies to detect and recover from process failures, implementing retries and fallback methods to maintain service continuity. By managing exceptions and
-errors at the process level, the AgentCPU ensures that individual failures do not escalate into system-wide issues.
-
-In summary, the AgentCPU acts as the orchestrator for the multitude of specialized Processing Units within an AgentProgram. Its design and functionality are focused on efficiency, reliability, and the ability to adapt to various computational loads,
-making it a quintessential element of the agent's architecture.
+In the next sections, we will explore each of these components in detail, outlining their functions and capabilities.
 
 ## I/O Unit
 
@@ -171,5 +151,5 @@ These additional CPU components underscore the SDK's commitment to offering a ro
 OpenAI—serves to enhance the agent's operation, making it more adaptable, intelligent, and responsive to the demands of complex interactive tasks. The separation of these concerns into dedicated units also aligns with the SDK's modular design
 philosophy, allowing developers to plug in the needed functionalities while maintaining a clean and maintainable codebase.
 
-[previous]:(Fundamentals.md) / [next]:(AgentProgram.md)
+[previous](AgentProgram.md) / [next](AgentOS.md)
 
