@@ -42,13 +42,14 @@ spec:
 
 ## Step 3: Run Eidos Server
 
-Finally, run your machine using eidos-server.
+Finally, open a new terminal window and run your machine using eidos-server.
 
 ```bash
 eidos-server -m local_dev hello_world
 ```
+🚨 Getting `command not found: eidos-server`? Open a new terminal window and try the command again.
 
-> **_NOTE:_** The `-m local_dev` option specifies using the `local_dev` builtin Machine resource. This machine uses in-memory symbolic memory rather than mongo, so state will disappear between server restarts.
+⚠️ The `-m local_dev` option specifies using the `local_dev` builtin Machine resource. This machine uses in-memory symbolic memory rather than mongo, so state will disappear between server restarts.
 
 ## Step 4: Try it out!
 
