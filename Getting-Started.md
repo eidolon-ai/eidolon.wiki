@@ -189,10 +189,42 @@ spec:
 ```
 
 ### 2.4 Configuration
-Make your agent a "Specable" object for customizable configurations, referenced in the YAML file.
+Make your agent a "Specable" object for customizable configurations, referenced in the YAML file. For agents it is best to extend AgentSpec since Agent itself is Specable.
 
-- **Updated Python File**: Implementing "Specable"
-- **Updated YAML File**: Configuration details
+**qa.py**
+```python
+# ...
+class QASpec(AgentSpec):
+    validate_agent: bool
+
+
+class QualityAssurance(Agent, Specable[QASpec]):
+    def __init__(self, **kwargs):
+        Agent.__init__(self, **kwargs)
+
+    @register_program()
+    async def test(self, process_id, agent: Annotated[str, Body()]) -> QAResponse:
+        if self.spec.validate_agent and agent not in self.spec.agent_refs:
+            raise HTTPException(status_code=404, detail=f"Unable to communicate with {agent}")
+# ...
+```
+
+**qa_agent.yaml**
+```yaml
+apiVersion: eidolon/v1
+kind: Agent
+metadata:
+  name: qa
+
+implementation: "eidolon_examples.getting_started.2_custom_agents.qa.QualityAssurance"
+spec:
+  agent_refs: ["hello_world"]
+  validate_agent: true
+```
+
+By making `QualityAssurance` a `Specable[QASpec]` we will validate the yaml spec against `QASpec` and pick up defaults. The spec then becomes available to use within the agent.
+
+**Note** To define input schema, output schema, etc dynamically based on the spec, register_program and register_action both accept functions to override portions of the endpoint's contract
 
 ## 3. Pluggable Resources
 
