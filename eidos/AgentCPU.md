@@ -23,22 +23,29 @@ In the next sections, we will explore each of these components in detail, outlin
 
 ## I/O Unit
 
-The I/O Unit within the AgentCPU framework serves as the primary interface for the ingress and egress of data, transforming and conveying information between the agent and its external environment. Tasked with interpreting incoming and outgoing
-data, the I/O Unit's operations are built into methods such as `process_request`, which marshals incoming prompts into LLM messages. The accuracy and integrity of the data conversion processes performed by the I/O Unit are critical, as they enable
-the agent to understand user requests and system prompts, and then respond appropriately.
+The Input/Output Unit (IOUnit) is a core component of the AgentCPU, responsible for interfacing with external systems and the agent itself. It encapsulates the logic required to interpret incoming messages from users or other services and convert them into a structured format that can be processed by the agent. Conversely, it also formats the agent's responses for delivery to the external environment.
 
-The I/O Unit is designed to handle different types of messages. Utilizing classes such as `UserTextCPUMessage`, `SystemCPUMessage`, and `ImageCPUMessage`, the unit can manage textual interactions from users and system-triggered messages, as well as
-handle multimedia content represented through image URLs, using a base IO interface. A unique UUID is generated for each image, which is then stored and managed by the File Memory within AgentOS, epitomizing the flexibility and power of the I/O unit
-to deal with multiple data formats.
+### Key Responsibilities
 
-Additionally, the I/O Unit incorporates boot prompt flags within CPU messages to differentiate initialization commands from standard operational prompts, which is essential for the proper bootstrapping of the agent's environment. This distinction
-plays a key role during the AgentProgram startup sequence, ensuring all necessary preparatory instructions are processed before regular operations commence.
+- **Message Processing**: The IOUnit takes incoming instances of `CPUMessageTypes`, which can include user-provided text, system-generated messages, or image URLs, and converts them into a list of `LLMMessage` objects suitable for further processing by the agent's language model.
 
-Moreover, the `process_response` method is poised to handle the agent's output, formatting the response in a way that can be interpreted by the external systems or users interfacing with the agent. This feature of the I/O Unit accentuates its role
-in ensuring the bi-directional flow of information is kept consistent and in adherence to established communication schemas.
+- **Message Formatting**: For user messages, the IOUnit aggregates text components and images. Images are handled by writing the data to a temporary location and creating a corresponding URL.
 
-In essence, the I/O Unit is engineered to ensure that all communication transiting through the AgentProgram, be it user inputs, system commands, or agent-generated responses, is accurately rendered for the intended recipient, whether human or
-machine. This unit embodies the communicative link, intricately binding the agent to its operational context and the broader digital ecosystem in which it operates.
+- **File Handling**: When dealing with images, the IOUnit manages file operations, ensuring that images are properly stored and referenced using UUIDs, leveraging the file memory subsystem provided by AgentOS.
+
+- **Response Transmission**: After processing by other components of the AgentCPU, the IOUnit's `process_response` method is involved in returning the final output back to the source of the original request.
+
+### Implementation Details
+
+- **Custom Message Types**: The IOUnit works with custom message classes such as `UserTextCPUMessage`, `SystemCPUMessage`, and `ImageCPUMessage`, relying on their inheritance from the base `CPUMessage` model. Each class has distinct characteristics for handling various message formats.
+
+- **AgentOS Integration**: The IOUnit collaborates with AgentOS, particularly with the file memory module when handling temporary storage of files, such as images uploaded by users.
+
+### Error Handling
+
+The IOUnit includes error handling to manage unexpected message types, ensuring the robustness of message processing and enforcing the valid communication protocol expected by the AgentCPU.
+
+By translating between raw input/output and structured representations used by agent's internal processes, the IOUnit plays a pivotal role in ensuring smooth communication and operation of the agent within its ecosystem.
 
 ## MemoryUnit
 
