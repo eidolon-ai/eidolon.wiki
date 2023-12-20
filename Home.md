@@ -1,1 +1,1 @@
-Welcome to the eidOS wiki!
+[Find us on pages 🚀](https://eidolon-ai.github.io/eidOS/)
